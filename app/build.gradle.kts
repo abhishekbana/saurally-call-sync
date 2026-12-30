@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt()
+
 android {
     namespace = "com.saurally.callsync"
     compileSdk = 34
@@ -11,8 +13,9 @@ android {
         applicationId = "com.saurally.callsync"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // versionCode auto-increments with each CI build; versionName shows it.
+        versionCode = if (runNumber > 0) runNumber else 1
+        versionName = "1.0.$runNumber"
     }
 
     buildTypes {

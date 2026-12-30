@@ -15,11 +15,18 @@ called each client and total talk time.
 
 ## Download the APK
 
-Every push to `main` builds the APK automatically (GitHub Actions). Get it from:
+Every push to `main` builds the APK automatically (GitHub Actions) and publishes
+a release. Get the newest build from:
 
-- **Releases → `latest`**: <https://github.com/abhishekbana/saurally-call-sync/releases/latest>
-  (file: `saurally-call-sync.apk`), or
-- **Actions** tab → latest run → artifact `saurally-call-sync-apk`.
+- **Releases → latest**: <https://github.com/abhishekbana/saurally-call-sync/releases/latest>
+  — this page always shows the most recent build; the APK filename carries the
+  version, e.g. `saurally-call-sync-v1.0.7.apk` (the number is the CI build
+  number, also shown as the app's versionName), or
+- **Actions** tab → latest run → artifact.
+
+> Note: builds are currently signed with CI's throwaway debug key, so installing
+> a new build requires uninstalling the previous one first. A fixed signing key
+> (so updates install over the top) is pending a decision on secure key storage.
 
 On the phone, enable "Install unknown apps" for your browser/file manager, open
 the APK, install, then open the app, grant permissions, enter your server URL +
