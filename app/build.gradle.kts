@@ -5,6 +5,12 @@ plugins {
 
 val runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt()
 
+// Stable signing comes from CI env (sourced from encrypted GitHub secrets).
+// When absent (e.g. local dev), builds fall back to the default debug key.
+val signingKeystorePath: String? = System.getenv("SIGNING_KEYSTORE_PATH")
+val signingPassword: String? = System.getenv("SIGNING_KEY_PASSWORD")
+val hasStableSigning = !signingKeystorePath.isNullOrBlank() && !signingPassword.isNullOrBlank()
+
 android {
     namespace = "com.saurally.callsync"
     compileSdk = 34
@@ -18,9 +24,24 @@ android {
         versionName = "1.0.$runNumber"
     }
 
+    signingConfigs {
+        if (hasStableSigning) {
+            create("stable") {
+                storeFile = file(signingKeystorePath!!)
+                storePassword = signingPassword
+                keyAlias = "callsync"
+                keyPassword = signingPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (hasStableSigning) signingConfig = signingConfigs.getByName("stable")
+        }
         release {
             isMinifyEnabled = false
+            if (hasStableSigning) signingConfig = signingConfigs.getByName("stable")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

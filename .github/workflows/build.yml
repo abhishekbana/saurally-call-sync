@@ -34,7 +34,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Decode signing keystore (if secret present)
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/callsync.jks"
+            echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/callsync.jks" >> "$GITHUB_ENV"
+            echo "Stable signing key loaded."
+          else
+            echo "No signing secret set; using default debug key."
+          fi
+
       - name: Build debug APK
+        env:
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Version + rename APK
