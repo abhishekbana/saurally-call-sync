@@ -52,7 +52,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="12dp"
             android:paddingBottom="12dp"
-            android:text="Auto-sync in background (every ~2h)" />
+            android:text="Auto-sync in background (every ~30 min)" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveButton"

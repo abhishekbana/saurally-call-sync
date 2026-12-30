@@ -8,7 +8,7 @@ called each client and total talk time.
 - Phone → server **push** model (reliable, works anywhere).
 - Configurable endpoint + bearer token in the app (no backend details baked in).
 - Dedupe via a per-device sync cursor + a stable `id` per call for upserts.
-- Manual "Sync now" + optional background auto-sync (~every 2h via WorkManager).
+- Manual "Sync now" + optional background auto-sync (~every 30 min via WorkManager).
 
 > Uses `READ_CALL_LOG` + `READ_CONTACTS`, which Google Play restricts, so this is
 > distributed as a **sideloaded APK**, not via the Play Store.
