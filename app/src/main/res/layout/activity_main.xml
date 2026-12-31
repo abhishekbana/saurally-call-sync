@@ -11,6 +11,7 @@
         android:padding="20dp">
 
         <TextView
+            android:id="@+id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Saurally Call Sync"
@@ -52,7 +53,7 @@
             android:layout_height="wrap_content"
             android:paddingTop="12dp"
             android:paddingBottom="12dp"
-            android:text="Auto-sync in background (every ~30 min)" />
+            android:text="Auto-sync: instant after each call + ~30 min backstop" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveButton"

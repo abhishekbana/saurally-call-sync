@@ -34,6 +34,13 @@ class MainActivity : AppCompatActivity() {
         setContentView(b.root)
         prefs = Prefs(this)
 
+        val version = try {
+            packageManager.getPackageInfo(packageName, 0).versionName
+        } catch (e: Exception) {
+            "?"
+        }
+        b.title.text = "Saurally Call Sync  v$version"
+
         b.serverUrl.setText(prefs.serverUrl)
         b.authToken.setText(prefs.authToken)
         b.autoSync.isChecked = prefs.autoSync
