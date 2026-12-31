@@ -94,9 +94,15 @@ class Syncer(private val context: Context) {
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
         try {
-            client.newCall(req).execute().use { /* ignore status for heartbeat */ }
+            client.newCall(req).execute().use { resp ->
+                // Surface auth problems even on an idle heartbeat; a wrong or
+                // revoked token should show up on the phone, not stay hidden.
+                if (resp.code == 401 || resp.code == 403) {
+                    return SyncResult.Failure("HTTP ${resp.code} — auth token rejected.")
+                }
+            }
         } catch (e: Exception) {
-            // Swallow: a missed heartbeat is harmless.
+            // Swallow network errors: a missed heartbeat is otherwise harmless.
         }
         return SyncResult.Success(0)
     }
