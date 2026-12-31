@@ -42,7 +42,7 @@ class Syncer(private val context: Context) {
             return SyncResult.Failure("Call log / contacts permission not granted.")
         }
 
-        if (calls.isEmpty()) return SyncResult.Success(0)
+        if (calls.isEmpty()) return sendHeartbeat()
 
         var sent = 0
         for (batch in calls.chunked(BATCH)) {
@@ -73,6 +73,32 @@ class Syncer(private val context: Context) {
             sent += batch.size
         }
         return SyncResult.Success(sent)
+    }
+
+    /**
+     * Best-effort check-in when there are no new calls: posts an empty batch so
+     * the server can record a "last seen" time and show the phone is alive.
+     * Never fails the sync — there is nothing critical to deliver.
+     */
+    private fun sendHeartbeat(): SyncResult {
+        val body = buildBody(emptyList())
+            .put("heartbeat", true)
+        val req = Request.Builder()
+            .url(prefs.serverUrl)
+            .addHeader("Content-Type", "application/json")
+            .apply {
+                if (prefs.authToken.isNotBlank()) {
+                    addHeader("Authorization", "Bearer ${prefs.authToken}")
+                }
+            }
+            .post(body.toString().toRequestBody("application/json".toMediaType()))
+            .build()
+        try {
+            client.newCall(req).execute().use { /* ignore status for heartbeat */ }
+        } catch (e: Exception) {
+            // Swallow: a missed heartbeat is harmless.
+        }
+        return SyncResult.Success(0)
     }
 
     private fun buildBody(batch: List<CallRecord>): JSONObject {
